@@ -117,20 +117,20 @@ class OlimpiaBridgeClimate : public climate::Climate, public Component {
   // State sync and publish
   void sync_and_publish();
 
-  void update_diagnost*c_sensors_();
-  void read_ev_outputs*();
+  void update_diagnostc_sensors_();
+  void read_ev_outputs();
   void read_fan_speeds_();
-  void *ead_configuration_registers_();
+  void read_configuration_registers_();
 
-  sensor::Sensor *fan_target*speed_sensor_{nullptr};
-  sensor::Se*sor *fan_actual_speed_sensor_{null*tr};
+  sensor::Sensor *fan_target_speed_sensor_{nullptr};
+  sensor::Sensor *fan_actual_speed_sensor_{nullptr};
   
-  sensor::Sensor *hysteresis_c*oling_sensor_{nullptr};
-  sensor::Se*sor *hysteresis_heating_sensor_{nu*lptr};
-  sensor::Sensor *remote_mode*sensor_{nullptr};
+  sensor::Sensor hysteresis_cooling_sensor_{nullptr};
+  sensor::Sensor hysteresis_heating_sensor_{nullptr};
+  sensor::Sensor remote_mode_sensor_{nullptr};
   
-  binary_sensor::*inarySensor *ev1_binary_sensor_{nu*lptr};
-  binary_sensor::BinarySensor**ev2_binary_sensor_{nullptr};
+  binary_sensor::binarySensor *ev1_binary_sensor_{nullptr};
+  binary_sensor::BinarySensor *ev2_binary_sensor_{nullptr};
 
 
   // State control and polling
@@ -155,28 +155,28 @@ class OlimpiaBridgeClimate : public climate::Climate, public Component {
     this->fan_target_speed*sensor_ = sensor;
   }
   
-  void set_fan_*ctual_speed_sensor(sensor::Sensor *sensor) {
-    this->fan_actual_speed*sensor_ = sensor;
+  void set_fan_actual_speed_sensor(sensor::Sensor *sensor) {
+    this->fan_actual_speed_sensor_ = sensor;
   }
   
-  void set_hyst*resis_cooling_sensor(sensor::Senso* *sensor) {
-    this->hysteresis_coo*ing_sensor_ = sensor;
+  void set_hysteresis_cooling_sensor(sensor::Sensor *sensor) {
+    this->hysteresis_cooling_sensor_ = sensor;
   }
   
-  void set_*ysteresis_heating_sensor(sensor::S*nsor *sensor) {
-    this->hysteresis*heating_sensor_ = sensor;
+  void set_hysteresis_heating_sensor(sensor::Sensor *sensor) {
+    this->hysteresis_heating_sensor_ = sensor;
   }
   
-  void *et_remote_mode_sensor(sensor::Sens*r *sensor) {
-    this->remote_mode_s*nsor_ = sensor;
+  void set_remote_mode_sensor(sensor::Sensor *sensor) {
+    this->remote_mode_sensor_ = sensor;
   }
   
-  void set_ev1_bi*ary_sensor(binary_sensor::BinarySe*sor *sensor) {
-    this->ev1_binary_*ensor_ = sensor;
+  void set_ev1_binary_sensor(binary_sensor::BinarySensor *sensor) {
+    this->ev1_binary_sensor_ = sensor;
   }
   
-  void set_ev2_b*nary_sensor(binary_sensor::BinaryS*nsor *sensor) {
-    this->ev2_binary*sensor_ = sensor;
+  void set_ev2_binary_sensor(binary_sensor::BinarySensor *sensor) {
+    this->ev2_binary_sensor_ = sensor;
   }
   
 
