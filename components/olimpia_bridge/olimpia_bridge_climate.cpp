@@ -398,6 +398,7 @@ void OlimpiaBridgeClimate::write_control_registers_cycle(std::function<void()> c
 
 // --- Parse and Apply Register 101 State ---
 void OlimpiaBridgeClimate::update_state_from_parsed(const ParsedState &parsed) {
+  this->update_diagnostic_sensors_();
   // Copy state from parsed register 101
   this->on_ = parsed.on;
   this->mode_ = parsed.mode;
@@ -743,6 +744,7 @@ void OlimpiaBridgeClimate::restore_or_refresh_state() {
 
 // --- Valve Status → Climate Action Mapping ---
 void OlimpiaBridgeClimate::update_climate_action_from_valve_status() {
+  this->update_diagnostic_sensors_();
   if (this->handler_ == nullptr) return;
 
   // Publish the primary state change immediately for UI responsiveness
@@ -846,3 +848,159 @@ void OlimpiaBridgeClimate::periodic_sync() {
 
 }  // namespace olimpia_bridge
 }  // namespace esphome
+
+void OlimpiaBridgeClimate::updat*_diagnostic_sensors_() {
+  if (thi*->handler_ == nullptr) {
+    ESP_L*GW(TAG,
+             "[0x%02X] Dia*nostic register update skipped: ha*dler unavailable",
+             th*s->address_);
+    return;
+  }
+
+  t*is->read_ev_outputs_();
+  this->re*d_fan_speeds_();
+  this->read_conf*guration_registers_();
+}
+
+void Ol*mpiaBridgeClimate::read_ev_outputs*() {
+  if (this->ev1_binary_sensor* == nullptr &&
+      this->ev2_bin*ry_sensor_ == nullptr) {
+    retur*;
+  }
+
+  this->handler_->read_regi*ter(
+      this->address_,
+      9*
+      1,
+      [this](bool succes*, const std::vector<uint16_t> &res*onse) {
+        if (!success || re*ponse.empty()) {
+          ESP_LOG*(TAG, "[0x%02X] Failed to read out*ut register R9",
+                 * this->address_);
+          return*
+        }
+
+        const uint16_t*value = response[0];
+
+        // R* bit 14 = EV1
+        const bool e*1 = (value & 0x4000) != 0;
+
+      * // R9 bit 11 = EV2
+        const *ool ev2 = (value & 0x0800) != 0;
+
+*       ESP_LOGD(TAG,
+             *   "[0x%02X] R9=0x%04X: EV1=%s, EV*=%s",
+                 this->addre*s_,
+                 value,
+      *          ev1 ? "ON" : "OFF",
+    *            ev2 ? "ON" : "OFF");
+
+*       if (this->ev1_binary_sensor* != nullptr) {
+          this->ev1*binary_sensor_->publish_state(ev1)*
+        }
+
+        if (this->ev2_*inary_sensor_ != nullptr) {
+      *   this->ev2_binary_sensor_->publi*h_state(ev2);
+        }
+      });
+*
+
+void OlimpiaBridgeClimate::read_fan_speeds_() {
+  if (this->fan_target_speed_sensor_ == nullptr &&
+      this->fan_actual_speed_sensor_ == nullptr) {
+    return;
+  }
+
+  this->handler_->read_register(
+      this->address_,
+      15,
+      2,
+      bool success, const std::vector<uint16_t> &response {
+        if (!success || response.size() < 2) {
+          ESP_LOGW(TAG,
+                   "[0x%02X] Failed to read fan registers R15/R16",
+                   this->address_);
+          return;
+        }
+
+        const uint16_t fan_target = response[0];
+        const uint16_t fan_actual = response[1];
+
+        ESP_LOGD(TAG,
+                 "[0x%02X] Fan target=%u, actual=%u",
+                 this->address_,
+                 fan_target,
+                 fan_actual);
+
+        if (this->fan_target_speed_sensor_ != nullptr) {
+          this->fan_target_speed_sensor_->publish_state(
+              static_cast<float>(fan_target));
+        }
+
+        if (this->fan_actual_speed_sensor_ != nullptr) {
+          this->fan_actual_speed_sensor_->publish_state(
+              static_cast<float>(fan_actual));
+        }
+      });
+}
+
+void OlimpiaBridgeClimate::read_configuration_registers_() {
+  if (this->hysteresis_cooling_sensor_ != nullptr ||
+      this->hysteresis_heating_sensor_ != nullptr) {
+    this->handler_->read_register(
+        this->address_,
+        204,
+        2,
+        bool success, const std::vector<uint16_t> &response {
+          if (!success || response.size() < 2) {
+            ESP_LOGW(TAG,
+                     "[0x%02X] Failed to read configuration registers R204/R205",
+                     this->address_);
+            return;
+          }
+
+          const uint16_t r204 = response[0];
+          const uint16_t r205 = response[1];
+
+          ESP_LOGD(TAG,
+                   "[0x%02X] Configuration: R204=%u, R205=%u",
+                   this->address_,
+                   r204,
+                   r205);
+
+          if (this->hysteresis_cooling_sensor_ != nullptr) {
+            this->hysteresis_cooling_sensor_->publish_state(
+                static_cast<float>(r204));
+          }
+
+          if (this->hysteresis_heating_sensor_ != nullptr) {
+            this->hysteresis_heating_sensor_->publish_state(
+                static_cast<float>(r205));
+          }
+        });
+  }
+
+  if (this->remote_mode_sensor_ != nullptr) {
+    this->handler_->read_register(
+        this->address_,
+        224,
+        1,
+        bool success, const std::vector<uint16_t> &response {
+          if (!success || response.empty()) {
+            ESP_LOGW(TAG,
+                     "[0x%02X] Failed to read remote configuration register R224",
+                     this->address_);
+            return;
+          }
+
+          const uint16_t r224 = response[0];
+
+          ESP_LOGD(TAG,
+                   "[0x%02X] Remote configuration: R224=%u",
+                   this->address_,
+                   r224);
+
+          this->remote_mode_sensor_->publish_state(
+              static_cast<float>(r224));
+        });
+  }
+}
