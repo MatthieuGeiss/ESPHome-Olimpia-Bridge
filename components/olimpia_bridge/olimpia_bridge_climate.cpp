@@ -849,60 +849,60 @@ void OlimpiaBridgeClimate::periodic_sync() {
 }  // namespace olimpia_bridge
 }  // namespace esphome
 
-void OlimpiaBridgeClimate::updat*_diagnostic_sensors_() {
-  if (thi*->handler_ == nullptr) {
-    ESP_L*GW(TAG,
-             "[0x%02X] Dia*nostic register update skipped: ha*dler unavailable",
-             th*s->address_);
+void OlimpiaBridgeClimate::update_diagnostic_sensors_() {
+  if (this->handler_ == nullptr) {
+    ESP_LOGW(TAG,
+             "[0x%02X] Diagnostic register update skipped: handler unavailable",
+             this->address_);
     return;
   }
 
-  t*is->read_ev_outputs_();
-  this->re*d_fan_speeds_();
-  this->read_conf*guration_registers_();
+  this->read_ev_outputs_();
+  this->read_fan_speeds_();
+  this->read_configuration_registers_();
 }
 
-void Ol*mpiaBridgeClimate::read_ev_outputs*() {
-  if (this->ev1_binary_sensor* == nullptr &&
-      this->ev2_bin*ry_sensor_ == nullptr) {
-    retur*;
+void OlimpiaBridgeClimate::read_ev_outputs_() {
+  if (this->ev1_binary_sensor_ == nullptr &&
+      this->ev2_binary_sensor_ == nullptr) {
+    return;
   }
 
-  this->handler_->read_regi*ter(
+  this->handler_->read_register(
       this->address_,
-      9*
+      9,
       1,
-      [this](bool succes*, const std::vector<uint16_t> &res*onse) {
-        if (!success || re*ponse.empty()) {
-          ESP_LOG*(TAG, "[0x%02X] Failed to read out*ut register R9",
-                 * this->address_);
-          return*
+      [this](bool success, const std::vector<uint16_t> &response) {
+        if (!success || response.empty()) {
+          ESP_LOGW(TAG, "[0x%02X] Failed to read output register R9",
+                  this->address_);
+          return;
         }
 
-        const uint16_t*value = response[0];
+        const uint16_t_value = response[0];
 
-        // R* bit 14 = EV1
-        const bool e*1 = (value & 0x4000) != 0;
+        // R9 bit 14 = EV1
+        const bool ev1 = (value & 0x4000) != 0;
 
-      * // R9 bit 11 = EV2
-        const *ool ev2 = (value & 0x0800) != 0;
+       // R9 bit 11 = EV2
+        const bool ev2 = (value & 0x0800) != 0;
 
-*       ESP_LOGD(TAG,
-             *   "[0x%02X] R9=0x%04X: EV1=%s, EV*=%s",
-                 this->addre*s_,
+       ESP_LOGD(TAG,
+                "[0x%02X] R9=0x%04X: EV1=%s, EV2=%s",
+                 this->address_,
                  value,
-      *          ev1 ? "ON" : "OFF",
-    *            ev2 ? "ON" : "OFF");
+                ev1 ? "ON" : "OFF",
+                ev2 ? "ON" : "OFF");
 
-*       if (this->ev1_binary_sensor* != nullptr) {
-          this->ev1*binary_sensor_->publish_state(ev1)*
+       if (this->ev1_binary_sensor_ != nullptr) {
+          this->ev1_binary_sensor_->publish_state(ev1);
         }
 
-        if (this->ev2_*inary_sensor_ != nullptr) {
-      *   this->ev2_binary_sensor_->publi*h_state(ev2);
+        if (this->ev2_binary_sensor_ != nullptr) {
+         this->ev2_binary_sensor_->publish_state(ev2);
         }
       });
-*
+
 
 void OlimpiaBridgeClimate::read_fan_speeds_() {
   if (this->fan_target_speed_sensor_ == nullptr &&
