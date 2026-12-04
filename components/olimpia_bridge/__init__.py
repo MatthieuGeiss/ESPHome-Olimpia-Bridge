@@ -52,6 +52,39 @@ olimpia_bridge_climate_schema = climate.climate_schema(OlimpiaBridgeClimate).ext
         device_class="temperature",
         state_class="measurement",
     ),
+    
+    cv.Optional(CONF_FAN_TARGET_SPEED_SENSOR): sensor.sensor_schema(
+        accuracy_decimals=0,
+        state_class="measurement",
+    ),
+
+    cv.Optional(CONF_FAN_ACTUAL_SPEED_SENSOR): sensor.sensor_schema(
+        accuracy_decimals=0,
+        state_class="measurement",
+    ),
+
+    cv.Optional(CONF_HYSTERESIS_COOLING_SENSOR): sensor.sensor_schema(
+        accuracy_decimals=0,
+        state_class="measurement",
+    ),
+
+    cv.Optional(CONF_HYSTERESIS_HEATING_SENSOR): sensor.sensor_schema(
+        accuracy_decimals=0,
+        state_class="measurement",
+    ),
+
+    cv.Optional(CONF_REMOTE_MODE_SENSOR): sensor.sensor_schema(
+        accuracy_decimals=0,
+    ),
+    
+    cv.Optional(CONF_EV1_BINARY_SENSOR): binary_sensor.binary_sensor_schema(
+        device_class="opening",
+    ),
+    
+    cv.Optional(CONF_EV2_BINARY_SENSOR): binary_sensor.binary_sensor_schema(
+        device_class="opening",
+    ),
+    
     cv.Optional(CONF_MIN_TEMPERATURE, default=15.0): cv.float_,
     cv.Optional(CONF_MAX_TEMPERATURE, default=30.0): cv.float_,
     cv.Optional(CONF_TARGET_TEMPERATURE_STEP, default=0.5): cv.float_,
@@ -161,6 +194,48 @@ async def to_code(config):
         if CONF_WATER_TEMPERATURE_SENSOR in climate_conf:
             sens = await sensor.new_sensor(climate_conf[CONF_WATER_TEMPERATURE_SENSOR])
             cg.add(climate_var.set_water_temp_sensor(sens))
+
+        if CONF_FAN_TARGET_SPEED_SENSOR in climate_conf:
+            sens = await sensor.new_sensor(
+                climate_conf[CONF_FAN_TARGET_SPEED_SENSOR]
+            )
+            cg.add(climate_var.set_fan_target_speed_sensor(sens))
+        
+        if CONF_FAN_ACTUAL_SPEED_SENSOR in climate_conf:
+            sens = await sensor.new_sensor(
+                climate_conf[CONF_FAN_ACTUAL_SPEED_SENSOR]
+            )
+            cg.add(climate_var.set_fan_actual_speed_sensor(sens))
+        
+        if CONF_HYSTERESIS_COOLING_SENSOR in climate_conf:
+            sens = await sensor.new_sensor(
+                climate_conf[CONF_HYSTERESIS_COOLING_SENSOR]
+            )
+            cg.add(climate_var.set_hysteresis_cooling_sensor(sens))
+        
+        if CONF_HYSTERESIS_HEATING_SENSOR in climate_conf:
+            sens = await sensor.new_sensor(
+                climate_conf[CONF_HYSTERESIS_HEATING_SENSOR]
+            )
+            cg.add(climate_var.set_hysteresis_heating_sensor(sens))
+        
+        if CONF_REMOTE_MODE_SENSOR in climate_conf:
+            sens = await sensor.new_sensor(
+                climate_conf[CONF_REMOTE_MODE_SENSOR]
+            )
+            cg.add(climate_var.set_remote_mode_sensor(sens))
+        
+        if CONF_EV1_BINARY_SENSOR in climate_conf:
+            sens = await binary_sensor.new_binary_sensor(
+                climate_conf[CONF_EV1_BINARY_SENSOR]
+            )
+            cg.add(climate_var.set_ev1_binary_sensor(sens))
+        
+        if CONF_EV2_BINARY_SENSOR in climate_conf:
+            sens = await binary_sensor.new_binary_sensor(
+                climate_conf[CONF_EV2_BINARY_SENSOR]
+            )
+            cg.add(climate_var.set_ev2_binary_sensor(sens))
 
         # Optional per-climate error ratio sensor (now named device_error_ratio_sensor)
         if CONF_DEVICE_ERROR_RATIO_SENSOR in climate_conf:
