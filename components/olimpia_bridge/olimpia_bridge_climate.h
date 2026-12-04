@@ -125,9 +125,9 @@ class OlimpiaBridgeClimate : public climate::Climate, public Component {
   sensor::Sensor *fan_target_speed_sensor_{nullptr};
   sensor::Sensor *fan_actual_speed_sensor_{nullptr};
   
-  sensor::Sensor hysteresis_cooling_sensor_{nullptr};
-  sensor::Sensor hysteresis_heating_sensor_{nullptr};
-  sensor::Sensor remote_mode_sensor_{nullptr};
+  sensor::Sensor *hysteresis_cooling_sensor_{nullptr};
+  sensor::Sensor *hysteresis_heating_sensor_{nullptr};
+  sensor::Sensor *remote_mode_sensor_{nullptr};
   
   binary_sensor::binarySensor *ev1_binary_sensor_{nullptr};
   binary_sensor::BinarySensor *ev2_binary_sensor_{nullptr};
@@ -152,7 +152,7 @@ class OlimpiaBridgeClimate : public climate::Climate, public Component {
   void save_state_to_flash();
 
   void set_fan_target_speed_sensor(sensor::Sensor *sensor) {
-    this->fan_target_speed*sensor_ = sensor;
+    this->fan_target_speed_sensor_ = sensor;
   }
   
   void set_fan_actual_speed_sensor(sensor::Sensor *sensor) {
