@@ -1,18 +1,29 @@
 import esphome.codegen as cg
 import esphome.config_validation as cv
-from esphome.components import uart, climate, sensor
+from esphome.components import binary_sensor, uart, climate, sensor
 from esphome import pins
 from esphome.const import CONF_ID, CONF_UART_ID, CONF_NAME, CONF_ADDRESS
 
 # --- Metadata ---
 CODEOWNERS = ["@r0bb10"]
-AUTO_LOAD = ["climate", "sensor", "uart"]
+AUTO_LOAD = ["binary_sensor", "climate", "sensor", "uart"]
 DEPENDENCIES = ["uart"]
 
 # --- Custom configuration keys ---
 CONF_HANDLER_ID = "handler"
 CONF_CLIMATES = "climates"
 CONF_WATER_TEMPERATURE_SENSOR = "water_temperature_sensor"
+
+# --- Ajout MatthieuGeiss ---
+CONF_FAN_TARGET_SPEED_SENSOR = "fan_target_speed_sensor"
+CONF_FAN_ACTUAL_SPEED_SENSOR = "fan_actual_speed_sensor"
+CONF_HYSTERESIS_COOLING_SENSOR = "hysteresis_cooling_sensor"
+CONF_HYSTERESIS_HEATING_SENSOR = "hysteresis_heating_sensor"
+CONF_REMOTE_MODE_SENSOR = "remote_mode_sensor"
+CONF_EV1_BINARY_SENSOR = "ev1_binary_sensor"
+CONF_EV2_BINARY_SENSOR = "ev2_binary_sensor"
+
+
 CONF_EMA_ALPHA = "ema_alpha"
 CONF_MIN_TEMPERATURE = "min_temperature"
 CONF_MAX_TEMPERATURE = "max_temperature"
