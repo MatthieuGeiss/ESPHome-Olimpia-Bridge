@@ -536,7 +536,7 @@ void OlimpiaBridgeClimate::read_water_temperature() {
     ESP_LOGW(TAG, "[%s] Modbus handler not available, cannot read water temperature.", this->get_name().c_str());
     return;
   }
-  this->handler_->read_register(this->address_, 1, 1, [this](bool success, const std::vector<uint16_t> &data) {
+  this->read_register(this->address_, 1, 1, [this](bool success, const std::vector<uint16_t> &data) {
     this->device_total_requests_++;
     this->publish_device_error_ratio_if_enabled();
     if (!success || data.empty()) {
@@ -556,7 +556,7 @@ void OlimpiaBridgeClimate::read_swing_state() {
   if (!this->swing_enabled_ || this->handler_ == nullptr)
     return;
 
-  this->handler_->read_register(this->address_, 224, 1, [this](bool success, const std::vector<uint16_t> &data) {
+  this->read_register(this->address_, 224, 1, [this](bool success, const std::vector<uint16_t> &data) {
     this->device_total_requests_++;
     this->publish_device_error_ratio_if_enabled();
     if (!success || data.empty()) {
@@ -587,7 +587,7 @@ void OlimpiaBridgeClimate::write_swing_if_needed(std::function<void()> callback)
     return;
   }
 
-  this->handler_->(this->address_, 224, 1, [this, callback](bool ok, const std::vector<uint16_t> &data) {
+  this->read_register(this->address_, 224, 1, [this, callback](bool ok, const std::vector<uint16_t> &data) {
     this->device_total_requests_++;
     this->publish_device_error_ratio_if_enabled();
     if (!ok || data.empty()) {
@@ -624,7 +624,7 @@ void OlimpiaBridgeClimate::write_swing_if_needed(std::function<void()> callback)
     ESP_LOGI(TAG, "[%s] Writing swing → %s (reg 224 = 0x%04X)",
              this->get_name().c_str(), this->swing_on_ ? "ON" : "OFF", reg224);
 
-    this->handler_->write_register(this->address_, 224, reg224, [this, callback](bool ok2, const std::vector<uint16_t> &) {
+    this->write_register(this->address_, 224, reg224, [this, callback](bool ok2, const std::vector<uint16_t> &) {
       this->device_total_requests_++;
       this->publish_device_error_ratio_if_enabled();
       if (!ok2) {
@@ -674,7 +674,7 @@ void OlimpiaBridgeClimate::restore_or_refresh_state() {
     ESP_LOGD(TAG, "[%s] Refreshing state from device...", this->get_name().c_str());
   }
 
-  this->handler_->(this->address_, 101, 1,
+  this->read_register(this->address_, 101, 1,
     [this, is_boot_cycle](bool ok101, const std::vector<uint16_t> &data101) {
       this->device_total_requests_++;
       this->publish_device_error_ratio_if_enabled();
@@ -692,7 +692,7 @@ void OlimpiaBridgeClimate::restore_or_refresh_state() {
       ESP_LOGD(TAG, "[%s] Read 101: 0x%04X → ON=%d MODE=%d FAN=%d", this->get_name().c_str(),
                reg101, parsed.on, parsed.mode, static_cast<int>(parsed.fan_speed));
 
-      this->handler_->(this->address_, 102, 1,
+      this->read_register(this->address_, 102, 1,
         [this, parsed, is_boot_cycle](bool ok102, const std::vector<uint16_t> &data102) {
           this->device_total_requests_++;
           this->publish_device_error_ratio_if_enabled();
@@ -748,7 +748,7 @@ void OlimpiaBridgeClimate::update_climate_action_from_valve_status() {
   // Publish the primary state change immediately for UI responsiveness
   this->sync_and_publish();
 
-  this->handler_->(this->address_, 9, 1,
+  this->read_register(this->address_, 9, 1,
     [this](bool success, const std::vector<uint16_t> &data) {
       this->device_total_requests_++;
       if (!success || data.empty()) {
@@ -868,7 +868,7 @@ void OlimpiaBridgeClimate::read_ev_outputs_() {
     return;
   }
 
-  this->handler_->(
+  this->read_register(
       this->address_,
       9,
       1,
@@ -910,7 +910,7 @@ void OlimpiaBridgeClimate::read_fan_speeds_() {
     return;
   }
 
-  this->handler_->read_register(
+  this->read_register(
       this->address_,
       15,
       2,
@@ -946,7 +946,7 @@ void OlimpiaBridgeClimate::read_fan_speeds_() {
 void OlimpiaBridgeClimate::read_configuration_registers_() {
   if (this->hysteresis_cooling_sensor_ != nullptr ||
       this->hysteresis_heating_sensor_ != nullptr) {
-    this->handler_->read_register(
+    this->read_register(
         this->address_,
         204,
         2,
@@ -980,7 +980,7 @@ void OlimpiaBridgeClimate::read_configuration_registers_() {
   }
 
   if (this->remote_mode_sensor_ != nullptr) {
-    this->handler_->read_register(
+    this->read_register(
         this->address_,
         224,
         1,
