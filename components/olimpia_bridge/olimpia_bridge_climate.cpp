@@ -398,7 +398,6 @@ void OlimpiaBridgeClimate::write_control_registers_cycle(std::function<void()> c
 
 // --- Parse and Apply Register 101 State ---
 void OlimpiaBridgeClimate::update_state_from_parsed(const ParsedState &parsed) {
-  this->update_diagnostic_sensors_();
   // Copy state from parsed register 101
   this->on_ = parsed.on;
   this->mode_ = parsed.mode;
@@ -744,7 +743,6 @@ void OlimpiaBridgeClimate::restore_or_refresh_state() {
 
 // --- Valve Status → Climate Action Mapping ---
 void OlimpiaBridgeClimate::update_climate_action_from_valve_status() {
-  this->update_diagnostic_sensors_();
   if (this->handler_ == nullptr) return;
 
   // Publish the primary state change immediately for UI responsiveness
@@ -822,6 +820,7 @@ void OlimpiaBridgeClimate::loop() {
   if (this->component_state_ == ComponentState::RUNNING && now >= this->next_status_poll_ms_) {
     this->next_status_poll_ms_ = now + PERIODIC_SYNC_INTERVAL_MS + (random() % PERIODIC_SYNC_JITTER_MS);  // 60s + jitter
     this->periodic_sync();
+    
   }
 
   // Per-device error ratio sensor update
@@ -835,6 +834,8 @@ void OlimpiaBridgeClimate::loop() {
 void OlimpiaBridgeClimate::periodic_sync() {
   ESP_LOGD(TAG, "[%s] Starting periodic sync...", this->get_name().c_str());
 
+  this->update_diagnostic_sensors_();
+  
   // Periodically re-write the control registers to act as a keep-alive
   // and ensure the HA state is enforced on the device.
   this->write_control_registers_cycle([this]() {
@@ -846,8 +847,7 @@ void OlimpiaBridgeClimate::periodic_sync() {
   this->read_water_temperature();
 }
 
-}  // namespace olimpia_bridge
-}  // namespace esphome
+
 
 void OlimpiaBridgeClimate::update_diagnostic_sensors_() {
   if (this->handler_ == nullptr) {
@@ -879,7 +879,7 @@ void OlimpiaBridgeClimate::read_ev_outputs_() {
           return;
         }
 
-        const uint16_t_value = response[0];
+        const uint16_t value = response[0];
 
         // R9 bit 14 = EV1
         const bool ev1 = (value & 0x4000) != 0;
@@ -902,7 +902,7 @@ void OlimpiaBridgeClimate::read_ev_outputs_() {
          this->ev2_binary_sensor_->publish_state(ev2);
         }
       });
-
+}
 
 void OlimpiaBridgeClimate::read_fan_speeds_() {
   if (this->fan_target_speed_sensor_ == nullptr &&
@@ -1004,3 +1004,6 @@ void OlimpiaBridgeClimate::read_configuration_registers_() {
         });
   }
 }
+
+}  // namespace olimpia_bridge
+}  // namespace esphome
