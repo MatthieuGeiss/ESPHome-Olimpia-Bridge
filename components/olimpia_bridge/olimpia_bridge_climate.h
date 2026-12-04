@@ -117,7 +117,7 @@ class OlimpiaBridgeClimate : public climate::Climate, public Component {
   // State sync and publish
   void sync_and_publish();
 
-  void update_diagnostc_sensors_();
+  void update_diagnostic_sensors_();
   void read_ev_outputs();
   void read_fan_speeds_();
   void read_configuration_registers_();
