@@ -587,7 +587,7 @@ void OlimpiaBridgeClimate::write_swing_if_needed(std::function<void()> callback)
     return;
   }
 
-  this->handler_->read_register(this->address_, 224, 1, [this, callback](bool ok, const std::vector<uint16_t> &data) {
+  this->handler_->(this->address_, 224, 1, [this, callback](bool ok, const std::vector<uint16_t> &data) {
     this->device_total_requests_++;
     this->publish_device_error_ratio_if_enabled();
     if (!ok || data.empty()) {
@@ -674,7 +674,7 @@ void OlimpiaBridgeClimate::restore_or_refresh_state() {
     ESP_LOGD(TAG, "[%s] Refreshing state from device...", this->get_name().c_str());
   }
 
-  this->handler_->read_register(this->address_, 101, 1,
+  this->handler_->(this->address_, 101, 1,
     [this, is_boot_cycle](bool ok101, const std::vector<uint16_t> &data101) {
       this->device_total_requests_++;
       this->publish_device_error_ratio_if_enabled();
@@ -692,7 +692,7 @@ void OlimpiaBridgeClimate::restore_or_refresh_state() {
       ESP_LOGD(TAG, "[%s] Read 101: 0x%04X → ON=%d MODE=%d FAN=%d", this->get_name().c_str(),
                reg101, parsed.on, parsed.mode, static_cast<int>(parsed.fan_speed));
 
-      this->handler_->read_register(this->address_, 102, 1,
+      this->handler_->(this->address_, 102, 1,
         [this, parsed, is_boot_cycle](bool ok102, const std::vector<uint16_t> &data102) {
           this->device_total_requests_++;
           this->publish_device_error_ratio_if_enabled();
@@ -748,7 +748,7 @@ void OlimpiaBridgeClimate::update_climate_action_from_valve_status() {
   // Publish the primary state change immediately for UI responsiveness
   this->sync_and_publish();
 
-  this->handler_->read_register(this->address_, 9, 1,
+  this->handler_->(this->address_, 9, 1,
     [this](bool success, const std::vector<uint16_t> &data) {
       this->device_total_requests_++;
       if (!success || data.empty()) {
@@ -868,7 +868,7 @@ void OlimpiaBridgeClimate::read_ev_outputs_() {
     return;
   }
 
-  this->handler_->read_register(
+  this->handler_->(
       this->address_,
       9,
       1,
@@ -914,7 +914,7 @@ void OlimpiaBridgeClimate::read_fan_speeds_() {
       this->address_,
       15,
       2,
-      bool success, const std::vector<uint16_t> &response {
+      [this](bool success, const std::vector<uint16_t> &response) {
         if (!success || response.size() < 2) {
           ESP_LOGW(TAG,
                    "[0x%02X] Failed to read fan registers R15/R16",
@@ -950,7 +950,7 @@ void OlimpiaBridgeClimate::read_configuration_registers_() {
         this->address_,
         204,
         2,
-        bool success, const std::vector<uint16_t> &response {
+        [this](bool success, const std::vector<uint16_t> &response) {
           if (!success || response.size() < 2) {
             ESP_LOGW(TAG,
                      "[0x%02X] Failed to read configuration registers R204/R205",
@@ -984,7 +984,7 @@ void OlimpiaBridgeClimate::read_configuration_registers_() {
         this->address_,
         224,
         1,
-        bool success, const std::vector<uint16_t> &response {
+        [this](bool success, const std::vector<uint16_t> &response) {
           if (!success || response.empty()) {
             ESP_LOGW(TAG,
                      "[0x%02X] Failed to read remote configuration register R224",
