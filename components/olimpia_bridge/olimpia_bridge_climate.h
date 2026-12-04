@@ -129,7 +129,7 @@ class OlimpiaBridgeClimate : public climate::Climate, public Component {
   sensor::Sensor *hysteresis_heating_sensor_{nullptr};
   sensor::Sensor *remote_mode_sensor_{nullptr};
   
-  binary_sensor::binarySensor *ev1_binary_sensor_{nullptr};
+  binary_sensor::BinarySensor *ev1_binary_sensor_{nullptr};
   binary_sensor::BinarySensor *ev2_binary_sensor_{nullptr};
 
 
